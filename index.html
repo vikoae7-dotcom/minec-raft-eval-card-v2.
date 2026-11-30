@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft Evaluation</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;display:grid;place-items:center;
+padding:20px;background:#0b0b10;color:#f5f3fb;
+font-family:Inter,system-ui,sans-serif
+}
+.card{
+width:min(1200px,100%);aspect-ratio:16/9;min-height:560px;
+padding:42px 48px;display:flex;flex-direction:column;gap:25px;
+border:1px solid #302b40;border-radius:25px;
+background:radial-gradient(ellipse at 90% 0%,#30234c,transparent 36%),linear-gradient(135deg,#191820,#111116 68%);
+box-shadow:0 28px 90px #0009;overflow:hidden
+}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{color:#c7b8ff;font-size:15px;font-weight:800;letter-spacing:.16em}
+.eyebrow,.rank small,.metric small,.notes small{
+display:block;color:#9693a5;font-size:10px;letter-spacing:.16em;text-transform:uppercase
+}
+.eyebrow{margin-top:6px}
+.status{padding:10px 17px;border:1px solid #493a66;border-radius:30px;background:#241d33;color:#cbbaff;font-size:12px;font-weight:800;letter-spacing:.13em}
+.identity{display:flex;align-items:center;gap:20px}
+.avatar{width:76px;height:76px;border-radius:20px;border:2px solid #7458b7;object-fit:cover;background:#292334}
+.initials{display:grid;place-items:center;color:#d6c9ff;font-size:24px;font-weight:800}
+.player{font-size:30px;font-weight:800;letter-spacing:-.04em}
+.ign{margin-top:5px;color:#9693a5;font-size:14px}
+.ign strong{color:#d8d4e4}
+.ranks{display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;gap:14px}
+.rank{padding:18px 22px;border:1px solid #2b2935;border-radius:17px;background:#15151d}
+.rank small{margin-bottom:9px}
+.rank strong{font-size:25px}
+.rank.new{border-color:#5c4787;background:linear-gradient(120deg,#211b2e,#17151f)}
+.rank.new strong{color:#c6b2ff}
+.arrow{color:#a58aff;text-align:center;font-size:23px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{min-width:0;padding:15px 17px;border:1px solid #2b2935;border-radius:14px;background:#15151d}
+.metric small{margin-bottom:9px}
+.metric b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.notes{flex:1;min-height:70px;padding:15px 18px;border:1px solid #2b2935;border-radius:14px;background:#15151d}
+.notes small{margin-bottom:9px}
+.notes p{margin:0;color:#d5d1df;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.footer{display:flex;justify-content:space-between;color:#777386;font-size:11px}
+.credit{color:#aaa3ba}
+@media(max-width:700px){
+.card{aspect-ratio:auto;min-height:0;padding:24px;gap:17px}
+.metrics{grid-template-columns:repeat(2,1fr)}
+.player{font-size:23px}
+.rank{padding:14px}
+.rank strong{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+<header class="top">
+<div>
+<div class="brand" id="brand">YOUR SERVER</div>
+<div class="eyebrow">COMPETITIVE EVALUATION</div>
+</div>
+<div class="status" id="result">PASS</div>
+</header>
+
+<section class="identity">
+<img class="avatar" id="avatar" alt="Player avatar" hidden>
+<div class="avatar initials" id="fallback">P</div>
+<div>
+<div class="player" id="player">Player Name</div>
+<div class="ign">MINECRAFT IGN&nbsp;<strong id="ign">PlayerIGN</strong></div>
+</div>
+</section>
+
+<section class="ranks">
+<div class="rank">
+<small>Previous rank</small>
+<strong id="previous">LT3</strong>
+</div>
+<div class="arrow">→</div>
+<div class="rank new">
+<small>New rank</small>
+<strong id="earned">LT2</strong>
+</div>
+</section>
+
+<section class="metrics">
+<div class="metric"><small>Score</small><b id="score">10 - 2</b></div>
+<div class="metric"><small>Gamemode</small><b id="gamemode">Sword</b></div>
+<div class="metric"><small>Region</small><b id="region">Asia</b></div>
+<div class="metric"><small>Tester</small><b id="tester">Shadow</b></div>
+</section>
+
+<section class="notes">
+<small>Notes</small>
+<p id="notes">No additional notes.</p>
+</section>
+
+<footer class="footer">
+<span>OFFICIAL TIER EVALUATION</span>
+<span class="credit">Bot made by shadowkiller0074_55191</span>
+</footer>
+</main>
+
+<script>
+const params=new URLSearchParams(location.search);
+const fields=["brand","player","ign","previous","earned","score","gamemode","region","tester","notes","result"];
+
+fields.forEach(key=>{
+const value=params.get(key);
+if(value&&value.trim())document.getElementById(key).textContent=value;
+});
+
+const result=document.getElementById("result");
+result.textContent=(params.get("result")||"PASS").toUpperCase();
+
+if(result.textContent==="FAIL"){
+result.style.color="#ffb1b8";
+result.style.background="#351e27";
+result.style.borderColor="#67323f";
+}
+
+const player=document.getElementById("player").textContent;
+document.getElementById("fallback").textContent=
+player.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"P";
+
+const avatarUrl=params.get("avatar");
+if(avatarUrl){
+try{
+const url=new URL(avatarUrl);
+if(url.protocol==="https:"){
+const img=document.getElementById("avatar");
+img.src=url.href;
+img.hidden=false;
+document.getElementById("fallback").hidden=true;
+img.onerror=()=>{
+img.hidden=true;
+document.getElementById("fallback").hidden=false;
+};
+}
+}catch(e){}
+}
+</script>
+</body>
+</html>
